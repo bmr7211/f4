@@ -1,0 +1,169 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  Linking,
+  FlatList,
+  Dimensions,
+} from 'react-native';
+
+export default function App() {
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  const newsList = [
+    {
+      id: '1',
+      title: '중계동에 멧돼지 출현, 은행 ATM 부스에 돌진',
+      image: require('./assets/news1.png'),
+      url: 'https://www.yna.co.kr/view/AKR20220806025200004',
+    },
+    {
+      id: '2',
+      title: '고라니 도심 출몰, 시민 불안 고조',
+      image: require('./assets/news2.png'),
+      url: 'https://www.chosun.com/national/national_general/2025/07/10/E7BIKPRSMRF2XHIBPDXV5IPVUQ/',
+    },
+  ];
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  return (
+    <ScrollView style={styles.container}>
+      <View style={styles.header}>
+        <Image source={require('./assets/logo_red.png')} style={styles.logo} />
+        <Text style={styles.appName}>SENCITY</Text>
+        <Text style={styles.time}>{formatDate(currentTime)}</Text>
+      </View>
+
+      <View style={styles.statsRow}>
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>총 신고 수</Text>
+          <Text style={styles.statValue}>16건</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>가장 많이 신고한 동물</Text>
+          <Text style={styles.statValue}>고라니</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>마지막 신고일</Text>
+          <Text style={styles.statValue}>2025.04.20</Text>
+        </View>
+      </View>
+
+      <View style={styles.newsSection}>
+        <Text style={styles.sectionTitle}>야생동물 뉴스</Text>
+        <FlatList
+          data={newsList}
+          keyExtractor={(item) => item.id}
+          horizontal
+          pagingEnabled
+          snapToAlignment="center"
+          decelerationRate="fast"
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.newsCard}
+              onPress={() => Linking.openURL(item.url)}
+            >
+              <Image source={item.image} style={styles.newsImage} />
+              <Text style={styles.newsOverlayText}>{item.title}</Text>
+            </TouchableOpacity>
+          )}
+        />
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#fff' },
+  header: {
+    alignItems: 'center',
+    paddingVertical: 16,
+    backgroundColor: '#fff',
+  },
+  logo: {
+    width: 50,
+    height: 50,
+    resizeMode: 'contain',
+    marginBottom: 4,
+  },
+  appName: { fontSize: 18, fontWeight: 'bold', color: '#d00' },
+  time: { fontSize: 14, color: '#555' },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 12,
+    marginBottom: 20,
+    paddingHorizontal: 8,
+  },
+  statCard: {
+    backgroundColor: '#FFC107',
+    borderRadius: 12,
+    paddingVertical: 20,
+    padding: 10,
+    width: '30%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 80,
+  },
+  statTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 4,
+    textAlign: 'center',
+  },
+  statValue: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  newsSection: {
+    marginHorizontal: 16,
+    marginBottom: 40,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  newsCard: {
+    width: Dimensions.get('window').width * 0.8,
+    height: 180,
+    marginRight: 16,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  newsImage: {
+    width: '100%',
+    height: '100%',
+  },
+  newsOverlayText: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    color: '#fff',
+    fontWeight: 'bold',
+    padding: 10,
+    fontSize: 15,
+  },
+});
